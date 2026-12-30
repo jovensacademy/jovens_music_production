@@ -1,0 +1,288 @@
+:root {
+    --ja-bg: #0a0a0a;
+    --ja-card: #141414;
+    --ja-card-inner: #191612;
+    --ja-input-bg: #1c1915;
+    --ja-border: #2a2a2a;
+    --ja-border-gold: rgba(212, 168, 83, 0.35);
+    --ja-gold: #d4a853;
+    --ja-gold-light: #f0c97d;
+    --ja-text: #ffffff;
+    --ja-muted: #9a9a9a;
+}
+
+body.ja-form-page {
+    background-color: var(--ja-bg);
+    color: var(--ja-text);
+    font-family: var(--ml-font-body, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif);
+    min-height: 100vh;
+    margin: 0;
+}
+
+.ja-hero-title {
+    font-family: var(--ml-font-display, var(--ml-font-body, inherit));
+    font-size: clamp(2rem, 4vw, 3.1rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: #fff;
+}
+
+/* Header */
+.ja-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 1rem 0;
+    background: #0a0a0a;
+}
+
+.ja-logo-img {
+    height: 36px;
+    width: auto;
+}
+
+.ja-btn-trial {
+    border: 1px solid var(--ja-border-gold);
+    color: var(--ja-gold-light);
+    background: transparent;
+    border-radius: 999px;
+    padding: 0.45rem 1.15rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.ja-btn-trial:hover {
+    background: rgba(212, 168, 83, 0.12);
+    border-color: var(--ja-gold);
+    color: #fff;
+}
+
+/* Typography */
+.ja-hero-title {
+    font-size: clamp(2rem, 4vw, 3.1rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: #fff;
+}
+
+.ja-text-gold {
+    background: linear-gradient(90deg, #f3cb84 0%, #d4a853 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Cards */
+.ja-card {
+    background: var(--ja-card);
+    border: 1px solid var(--ja-border);
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.ja-upcoming-card {
+    background: linear-gradient(180deg, #17130e 0%, #110e0a 100%);
+    border: 1px solid var(--ja-border-gold);
+    border-radius: 16px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.ja-badge-gold {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: linear-gradient(90deg, #f0c97d 0%, #d4a853 100%);
+    color: #140d05;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+}
+
+.ja-badge-outline {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--ja-border-gold);
+    color: var(--ja-gold-light);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+}
+
+/* Waveform decoration */
+.ja-waveform {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 46px;
+    margin-top: 1.25rem;
+    opacity: 0.75;
+}
+
+.ja-waveform span {
+    flex: 1;
+    background: linear-gradient(180deg, var(--ja-gold-light) 0%, rgba(212, 168, 83, 0.15) 100%);
+    border-radius: 2px;
+}
+
+/* Form Controls */
+.ja-label {
+    color: #e5e5e5;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 0.38rem;
+    display: block;
+}
+
+.ja-label .req {
+    color: var(--ja-gold);
+}
+
+.ja-input,
+.ja-select {
+    background-color: var(--ja-input-bg) !important;
+    border: 1px solid var(--ja-border) !important;
+    color: var(--ja-text) !important;
+    border-radius: 8px !important;
+    padding: 0.62rem 0.85rem !important;
+    font-size: 0.88rem !important;
+    width: 100%;
+}
+
+.ja-input::placeholder {
+    color: #666;
+}
+
+.ja-input:focus,
+.ja-select:focus {
+    border-color: var(--ja-gold) !important;
+    box-shadow: 0 0 0 2px rgba(212, 168, 83, 0.18) !important;
+    outline: none;
+}
+
+.ja-select option {
+    background: #141414;
+    color: #fff;
+}
+
+/* Masterclass Radio Box */
+.ja-session-box {
+    background: #171410;
+    border: 1px solid var(--ja-border);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+}
+
+.ja-session-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+}
+
+.ja-session-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.ja-session-item input[type="radio"] {
+    accent-color: var(--ja-gold);
+    margin-right: 0.65rem;
+    cursor: pointer;
+}
+
+/* Buttons */
+.ja-btn-location {
+    background: transparent;
+    border: 1px solid var(--ja-border-gold);
+    color: var(--ja-gold-light);
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.38rem 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: background 0.2s ease;
+}
+
+.ja-btn-location:hover {
+    background: rgba(212, 168, 83, 0.12);
+    color: #fff;
+}
+
+.ja-btn-submit {
+    background: linear-gradient(90deg, #f0c97d 0%, #d4a853 100%);
+    color: #140d05;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border: none;
+    border-radius: 999px;
+    padding: 0.72rem 1.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: transform 0.15s ease, filter 0.2s ease;
+}
+
+.ja-btn-submit:hover:not(:disabled) {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    color: #140d05;
+}
+
+.ja-btn-submit:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* Course Application Hero Banner */
+.ja-course-hero {
+    position: relative;
+    min-height: 210px;
+    background-size: cover;
+    background-position: center right;
+    border-top-left-radius: 18px;
+    border-top-right-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 2.25rem 2.5rem;
+}
+
+.ja-course-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #0c0a08 0%, rgba(12, 10, 8, 0.88) 45%, rgba(12, 10, 8, 0.25) 100%);
+}
+
+.ja-course-hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.ja-divider {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    margin: 1.5rem 0 1.25rem;
+}
+
+.ja-hp-field {
+    position: absolute;
+    left: -9999px;
+    opacity: 0;
+    pointer-events: none;
+}
