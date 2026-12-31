@@ -7,7 +7,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/config/bootstrap.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || !csrf_verify()) {
-    redirect('/admin/dashboard.php');
+    redirect(admin_user() ? '/admin/dashboard.php' : '/admin/login.php');
 }
 
 $admin = admin_user();

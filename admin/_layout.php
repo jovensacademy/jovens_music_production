@@ -98,8 +98,14 @@ function admin_export_csv(string $filename, array $headers, array $rows): never
             $sanitised = [];
             foreach ($row as $cell) {
                 $str = $cell === null ? '' : (string) $cell;
-                // Neutralise spreadsheet formula injection on leading =, +, -, @
-                if ($str !== '' && in_array($str[0], ['=', '+', '-', '@'], true) && !preg_match('/^[+-]\d/', $str)) {
+                // Neutralise spreadsheet formula injection on leading =, +, -, @, tab, CR
+                // (exempting pure phone/numeric strings such as "+91 9876543210").
+                $trimmedLead = ltrim($str, " ");
+                if (
+                    $trimmedLead !== ''
+                    && in_array($trimmedLead[0], ['=', '+', '-', '@', "\t", "\r"], true)
+                    && !preg_match('/^[+-]\d[\d\s-]*$/', $trimmedLead)
+                ) {
                     $str = "'" . $str;
                 }
                 $sanitised[] = $str;

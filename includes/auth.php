@@ -32,12 +32,16 @@ function admin_user(): ?array
     return $user;
 }
 
-/** Require a logged-in admin; otherwise redirect to the login page. */
+/** Require a logged-in admin with a valid bound session; otherwise redirect to login. */
 function require_admin(): array
 {
     $admin = admin_user();
     if (!$admin) {
-        unset($_SESSION['admin_id']);
+        unset($_SESSION['admin_id'], $_SESSION['admin_ua']);
+        redirect('/admin/login.php');
+    }
+    if (!admin_session_valid()) {
+        admin_logout();
         redirect('/admin/login.php');
     }
     return $admin;

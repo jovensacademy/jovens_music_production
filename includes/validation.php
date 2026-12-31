@@ -154,7 +154,7 @@ function validate_location_fields(array $in, string $defaultTimezone, array &$er
     }
 
     $source = input_str($in, 'location_source', 10);
-    if (!in_array($source, ['gps', 'ip', 'manual'], true)) {
+    if (!in_array($source, ['gps', 'pincode', 'ip', 'manual'], true)) {
         $source = 'manual';
     }
     if ($source === 'gps' && ($lat === null || $lng === null)) {

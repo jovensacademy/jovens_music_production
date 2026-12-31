@@ -1,25 +1,28 @@
-# Jovens Academy — Apache configuration
-Options -Indexes
+# Jovens Academy — Production Apache configuration
+Options -Indexes -MultiViews
 DirectoryIndex index.php index.html
 
-# Block dotfiles (.env, .git, .htaccess, ...)
+# 1. Block dot-directories (.git/, .mlai/, .vscode/, .idea/, etc.)
+RedirectMatch 404 ^/\.(git|mlai|svn|hg|vscode|idea)(/|$)
+
+# 2. Block all dotfiles (.env, .env.*, .gitignore, .htaccess, ...)
 <FilesMatch "^\.">
     Require all denied
 </FilesMatch>
 
-# Block database dumps, logs, docs, secrets
-<FilesMatch "\.(sql|log|md|lock|ini|bak|sh|yml|yaml|pem|json)$">
+# 3. Block database dumps, logs, docs, scripts, configs, and secrets
+<FilesMatch "\.(sql|log|md|lock|ini|bak|sh|yml|yaml|pem|json|gs|py|tmp|swp|dist|example)$">
     Require all denied
 </FilesMatch>
-<FilesMatch "^composer\.(json|lock)$">
+<FilesMatch "^(composer\.(json|lock)|router\.php|demo\.html|course-application\.html|masterclass-register\.html|music-launch-event\.html)$">
     Require all denied
 </FilesMatch>
 
-# Block direct web access to application internals
+# 4. Block direct web access to application internals and backend Composer libraries
 RedirectMatch 403 ^/(config|includes|services|database|logs|tools)(/|$)
-RedirectMatch 403 ^/vendor/(phpdotenv|vlucas|graham-campbell|symfony|ralouphie|phpmailer|phpoption)(/|$)
+RedirectMatch 403 ^/vendor/(autoload\.php|(phpdotenv|vlucas|graham-campbell|symfony|ralouphie|phpmailer|phpoption)(/|$))
 
-# Security headers (PHP pages also send these; this covers static HTML files)
+# 5. Security headers (PHP pages also send CSP/HSTS; this covers static assets)
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"
     Header always set X-Frame-Options "SAMEORIGIN"
