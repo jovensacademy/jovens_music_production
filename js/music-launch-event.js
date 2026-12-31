@@ -7,8 +7,8 @@
    (data-audio-before / data-audio-after on the section override them.)
    --------------------------------------------------------- */
 var musicLaunchAudioSources = {
-    before: 'audio/before-audio.mp3',
-    after: 'audio/after-audio.mp3'
+    before: '/audio/before-audio.mp3',
+    after: '/audio/after-audio.mp3'
 };
 
 function musicLaunchInit() {
@@ -667,7 +667,11 @@ function musicLaunchInit() {
             video.removeAttribute('controls');
         }
         var source = video.querySelector('source');
-        if (source) source.addEventListener('error', markUnavailable);
+        if (!source) {
+            markUnavailable();
+        } else {
+            source.addEventListener('error', markUnavailable);
+        }
         video.addEventListener('error', markUnavailable);
 
         btn.addEventListener('click', function () {

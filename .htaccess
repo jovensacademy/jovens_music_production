@@ -20,7 +20,7 @@ RedirectMatch 404 ^/\.(git|mlai|svn|hg|vscode|idea)(/|$)
 
 # 4. Block direct web access to application internals and backend Composer libraries
 RedirectMatch 403 ^/(config|includes|services|database|logs|tools)(/|$)
-RedirectMatch 403 ^/vendor/(autoload\.php|(phpdotenv|vlucas|graham-campbell|symfony|ralouphie|phpmailer|phpoption)(/|$))
+RedirectMatch 403 ^/vendor/(autoload\.php|(composer|phpdotenv|vlucas|graham-campbell|symfony|ralouphie|phpmailer|phpoption)(/|$))
 
 # 5. Security headers (PHP pages also send CSP/HSTS; this covers static assets)
 <IfModule mod_headers.c>

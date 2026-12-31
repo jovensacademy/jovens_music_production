@@ -31,3 +31,5 @@ $pageScripts = $pageScripts ?? [];
 ?>
 <script src="<?= $src ?>"<?= $defer ?><?= $extra ?>></script>
 <?php endforeach; ?>
+</body>
+</html>

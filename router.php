@@ -17,7 +17,7 @@ if (PHP_SAPI !== 'cli-server') {
 $uri = rawurldecode((string) (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/'));
 
 // Never expose dotfiles/dot-dirs, internals, docs, dev prototypes, or secrets.
-$blocked = preg_match('#^/(?:\.|router\.php$|demo\.html$|course-application\.html$|masterclass-register\.html$|music-launch-event\.html$|config/|includes/|services/|database/|logs/|tools/|vendor/(?:autoload\.php$|phpdotenv/|vlucas/|graham-campbell/|symfony/|ralouphie/|phpmailer/|phpoption/))#i', $uri)
+$blocked = preg_match('#^/(?:\.|router\.php$|demo\.html$|course-application\.html$|masterclass-register\.html$|music-launch-event\.html$|config/|includes/|services/|database/|logs/|tools/|vendor/(?:autoload\.php$|composer/|phpdotenv/|vlucas/|graham-campbell/|symfony/|ralouphie/|phpmailer/|phpoption/))#i', $uri)
     || preg_match('/\.(?:sql|log|md|lock|ini|bak|sh|yml|yaml|pem|json|gs|py|tmp|swp|dist|example)$/i', $uri);
 
 if ($blocked) {

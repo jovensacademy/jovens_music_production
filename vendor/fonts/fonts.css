@@ -1,0 +1,10 @@
+/* Local copies of the Figma fonts (SIL Open Font License, see LICENSE-*.txt) */
+@font-face { font-family: "Sora"; font-style: normal; font-weight: 400; font-display: swap; src: url("sora-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-style: normal; font-weight: 600; font-display: swap; src: url("sora-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-style: normal; font-weight: 700; font-display: swap; src: url("sora-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-style: normal; font-weight: 800; font-display: swap; src: url("sora-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Funnel Display"; font-style: normal; font-weight: 600; font-display: swap; src: url("funnel-display-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 400; font-display: swap; src: url("manrope-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 700; font-display: swap; src: url("manrope-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Epilogue"; font-style: normal; font-weight: 400; font-display: swap; src: url("epilogue-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Epilogue"; font-style: normal; font-weight: 500; font-display: swap; src: url("epilogue-latin-500-normal.woff2") format("woff2"); }

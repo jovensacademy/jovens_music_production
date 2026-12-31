@@ -6,7 +6,6 @@ logs/*.log.*
 *.log
 _work*
 .mlai/
-vendor/
 node_modules/
 .DS_Store
 Thumbs.db

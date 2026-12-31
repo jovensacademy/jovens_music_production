@@ -29,13 +29,15 @@ $pageScripts = [
     ['src' => '/js/music-launch-event.js', 'defer' => true],
 ];
 
+$hasStudioVideo = is_file(BASE_PATH . '/videos/music-studio.mp4');
+
 require BASE_PATH . '/includes/header.php';
 ?>
 <main id="music-launch-main">
 
 <!-- ================= HERO ================= -->
 <section class="music-launch-hero-section-main" aria-labelledby="music-launch-hero-title">
-    <img src="images/music-launch-hero-bg.webp" class="music-launch-hero-section-main__bg" width="1440" height="686" alt="Music producer working at a mixing console in a recording studio" fetchpriority="high">
+    <img src="/images/music-launch-hero-bg.webp" class="music-launch-hero-section-main__bg" width="1440" height="686" alt="Music producer working at a mixing console in a recording studio" fetchpriority="high">
     <div class="music-launch-hero-section-main__shade" aria-hidden="true"></div>
     <div class="container-fluid music-launch-container">
         <div class="row">
@@ -91,10 +93,12 @@ require BASE_PATH . '/includes/header.php';
 <section class="music-launch-video-section-main" aria-label="Studio video">
     <div class="container-fluid music-launch-container">
         <div class="music-launch-video-section-main__frame" data-aos="zoom-in">
-            <video class="music-launch-video-section-main__video" poster="images/music-launch-studio-video.webp"
-                   preload="metadata" playsinline width="1180" height="679"
+            <video class="music-launch-video-section-main__video" poster="/images/music-launch-studio-video.webp"
+                   preload="<?= $hasStudioVideo ? 'metadata' : 'none' ?>" playsinline width="1180" height="679"
                    aria-label="Student producing music at a studio desk with monitors, speakers and a mixing console">
-                <source src="videos/music-studio.mp4" type="video/mp4">
+<?php if ($hasStudioVideo): ?>
+                <source src="/videos/music-studio.mp4" type="video/mp4">
+<?php endif; ?>
             </video>
             <button type="button" class="music-launch-video-section-main__play" aria-label="Play studio video">
                 <i class="fa-solid fa-play" aria-hidden="true"></i>
@@ -114,7 +118,7 @@ require BASE_PATH . '/includes/header.php';
             <div class="col-12 col-lg-6" data-aos="fade-up">
                 <article class="music-launch-course-card" id="music-launch-course-production">
                     <div class="music-launch-course-card__media">
-                        <img src="images/music-launch-course-production.webp" class="music-launch-course-card__image music-launch-course-card__image--top" width="614" height="443" loading="lazy" alt="Three people producing music around a mixing desk and laptop">
+                        <img src="/images/music-launch-course-production.webp" class="music-launch-course-card__image music-launch-course-card__image--top" width="614" height="443" loading="lazy" alt="Three people producing music around a mixing desk and laptop">
                         <span class="music-launch-course-card__badge">Course 01</span>
                         <h3 class="music-launch-course-card__title">Music Production</h3>
                     </div>
@@ -161,7 +165,7 @@ require BASE_PATH . '/includes/header.php';
             <div class="col-12 col-lg-6" data-aos="fade-up" data-aos-delay="120">
                 <article class="music-launch-course-card" id="music-launch-course-mixing">
                     <div class="music-launch-course-card__media">
-                        <img src="images/music-launch-course-mixing.webp" class="music-launch-course-card__image" width="614" height="353" loading="lazy" alt="Hands adjusting faders on a digital mixing console">
+                        <img src="/images/music-launch-course-mixing.webp" class="music-launch-course-card__image" width="614" height="353" loading="lazy" alt="Hands adjusting faders on a digital mixing console">
                         <span class="music-launch-course-card__badge">Course 02</span>
                         <h3 class="music-launch-course-card__title">Mixing &amp; Mastering</h3>
                     </div>
@@ -227,7 +231,7 @@ require BASE_PATH . '/includes/header.php';
                     <li class="music-launch-overview-section-main__tile music-launch-overview-section-main__tile--tr">Watch.<br>Make.<br>Repeat.</li>
                     <li class="music-launch-overview-section-main__tile music-launch-overview-section-main__tile--bl">Train your ears. Refine your mix.</li>
                     <li class="music-launch-overview-section-main__tile music-launch-overview-section-main__tile--br">Production.<br>Mixing.<br>Mastering.</li>
-                    <li class="music-launch-overview-section-main__badge" aria-hidden="true"><img src="images/music-launch-overview-wave-badge.svg" width="162" height="162" alt=""></li>
+                    <li class="music-launch-overview-section-main__badge" aria-hidden="true"><img src="/images/music-launch-overview-wave-badge.svg" width="162" height="162" alt=""></li>
                 </ul>
             </div>
         </div>
@@ -287,7 +291,7 @@ require BASE_PATH . '/includes/header.php';
                 <!-- Static image: sticky beside the topic list on desktop (≥ 992px), normal flow on mobile. -->
                 <div class="music-launch-learn-section-main__panel" data-aos="fade-up" data-aos-delay="100">
                     <figure class="music-launch-learn-section-main__figure">
-                        <img src="images/music-launch-learn-daw.webp" width="1455" height="817" loading="lazy" alt="Music production software session with channel rack, playlist and mixer">
+                        <img src="/images/music-launch-learn-daw.webp" width="1455" height="817" loading="lazy" alt="Music production software session with channel rack, playlist and mixer">
                     </figure>
                     <p class="music-launch-learn-section-main__description">Understand the basics of music production, DAWs, workflow, and how to turn your musical ideas into reality.</p>
                     <a href="#music-launch-courses" class="music-launch-btn music-launch-btn--gold">
@@ -319,7 +323,7 @@ require BASE_PATH . '/includes/header.php';
             <div class="swiper-wrapper">
                 <div class="swiper-slide">
                     <article class="music-launch-instructor-card">
-                        <div class="music-launch-instructor-card__photo"><img src="images/music-launch-instructor-dhyan-color.webp" width="403" height="485" loading="lazy" alt="Dhyan Dinesh smiling while playing an acoustic guitar"></div>
+                        <div class="music-launch-instructor-card__photo"><img src="/images/music-launch-instructor-dhyan-color.webp" width="403" height="485" loading="lazy" alt="Dhyan Dinesh smiling while playing an acoustic guitar"></div>
                         <h3 class="music-launch-instructor-card__name">Dhyan</h3>
                         <p class="music-launch-instructor-card__role">Music Production</p>
                     </article>
@@ -366,8 +370,8 @@ require BASE_PATH . '/includes/header.php';
     by opening the page with ?audio-dev in the URL (nothing is uploaded).
 -->
 <section class="music-launch-audio-section-main" aria-labelledby="music-launch-audio-title"
-         data-audio-before="audio/before-audio.mp3"
-         data-audio-after="audio/after-audio.mp3"
+         data-audio-before="/audio/before-audio.mp3"
+         data-audio-after="/audio/after-audio.mp3"
          data-audio-default="before">
     <div class="container-fluid music-launch-container">
         <h2 class="music-launch-audio-section-main__title" id="music-launch-audio-title" data-aos="fade-up">
@@ -418,7 +422,7 @@ require BASE_PATH . '/includes/header.php';
         </div>
         <div class="row music-launch-projects-section-main__grid">
             <div class="col-12 col-sm-6 col-xl-3" data-aos="fade-up">
-                <article class="music-launch-project-card" data-project-audio="audio/projects/beat-arrangement.mp3">
+                <article class="music-launch-project-card" data-project-audio="/audio/projects/beat-arrangement.mp3">
                     <div class="music-launch-project-card__art">
                         <div class="music-launch-project-card__player">
                             <button type="button" class="music-launch-project-card__skip" data-project-prev aria-label="Previous project sample"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>
@@ -432,7 +436,7 @@ require BASE_PATH . '/includes/header.php';
                 </article>
             </div>
             <div class="col-12 col-sm-6 col-xl-3" data-aos="fade-up" data-aos-delay="100">
-                <article class="music-launch-project-card" data-project-audio="audio/projects/vocal-production.mp3">
+                <article class="music-launch-project-card" data-project-audio="/audio/projects/vocal-production.mp3">
                     <div class="music-launch-project-card__art">
                         <div class="music-launch-project-card__player">
                             <button type="button" class="music-launch-project-card__skip" data-project-prev aria-label="Previous project sample"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>
@@ -446,7 +450,7 @@ require BASE_PATH . '/includes/header.php';
                 </article>
             </div>
             <div class="col-12 col-sm-6 col-xl-3" data-aos="fade-up" data-aos-delay="200">
-                <article class="music-launch-project-card" data-project-audio="audio/projects/mix-a-multitrack.mp3">
+                <article class="music-launch-project-card" data-project-audio="/audio/projects/mix-a-multitrack.mp3">
                     <div class="music-launch-project-card__art">
                         <div class="music-launch-project-card__player">
                             <button type="button" class="music-launch-project-card__skip" data-project-prev aria-label="Previous project sample"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>
@@ -460,7 +464,7 @@ require BASE_PATH . '/includes/header.php';
                 </article>
             </div>
             <div class="col-12 col-sm-6 col-xl-3" data-aos="fade-up" data-aos-delay="300">
-                <article class="music-launch-project-card" data-project-audio="audio/projects/final-master.mp3">
+                <article class="music-launch-project-card" data-project-audio="/audio/projects/final-master.mp3">
                     <div class="music-launch-project-card__art">
                         <div class="music-launch-project-card__player">
                             <button type="button" class="music-launch-project-card__skip" data-project-prev aria-label="Previous project sample"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>
@@ -603,7 +607,7 @@ require BASE_PATH . '/includes/header.php';
 
 <!-- ================= TOOLS ================= -->
 <section class="music-launch-sponsors-section-main" aria-labelledby="music-launch-sponsors-title">
-    <img src="images/music-launch-tools-bg.svg" class="music-launch-sponsors-section-main__bg" alt="" loading="lazy">
+    <img src="/images/music-launch-tools-bg.svg" class="music-launch-sponsors-section-main__bg" alt="" loading="lazy">
     <div class="container-fluid music-launch-container">
         <p class="music-launch-sponsors-section-main__eyebrow" data-aos="fade-up">Tools of the studio</p>
         <h2 class="music-launch-sponsors-section-main__title" id="music-launch-sponsors-title" data-aos="fade-up" data-aos-delay="60">Cutting-edge <span class="music-launch-text-gradient">hardware &amp; software</span></h2>
@@ -616,28 +620,28 @@ require BASE_PATH . '/includes/header.php';
             <span class="music-launch-sponsors-section-main__hline" aria-hidden="true"></span>
 
             <div class="music-launch-sponsors-section-main__cell music-launch-sponsors-section-main__cell--top music-launch-sponsors-section-main__cell--fl">
-                <img src="images/music-launch-tool-fl-studio.png" class="music-launch-tool-image" width="102" height="102" alt="FL Studio" loading="lazy">
+                <img src="/images/music-launch-tool-fl-studio.png" class="music-launch-tool-image" width="102" height="102" alt="FL Studio" loading="lazy">
             </div>
             <div class="music-launch-sponsors-section-main__cell music-launch-sponsors-section-main__cell--top music-launch-sponsors-section-main__cell--fabfilter">
-                <img src="images/music-launch-tool-fabfilter.png" class="music-launch-tool-image" width="103" height="105" alt="FabFilter" loading="lazy">
+                <img src="/images/music-launch-tool-fabfilter.png" class="music-launch-tool-image" width="103" height="105" alt="FabFilter" loading="lazy">
             </div>
             <div class="music-launch-sponsors-section-main__cell music-launch-sponsors-section-main__cell--top music-launch-sponsors-section-main__cell--ableton">
-                <img src="images/music-launch-tool-ableton.png" class="music-launch-tool-image" width="103" height="103" alt="Ableton Live" loading="lazy">
+                <img src="/images/music-launch-tool-ableton.png" class="music-launch-tool-image" width="103" height="103" alt="Ableton Live" loading="lazy">
             </div>
             <div class="music-launch-sponsors-section-main__cell music-launch-sponsors-section-main__cell--top music-launch-sponsors-section-main__cell--izotope">
-                <img src="images/music-launch-tool-izotope.png" class="music-launch-tool-image" width="203" height="76" alt="iZotope" loading="lazy">
+                <img src="/images/music-launch-tool-izotope.png" class="music-launch-tool-image" width="203" height="76" alt="iZotope" loading="lazy">
             </div>
             <div class="music-launch-sponsors-section-main__cell music-launch-sponsors-section-main__cell--bottom music-launch-sponsors-section-main__cell--logic">
-                <span class="music-launch-tool-sprite music-launch-tool-sprite--logic"><img src="images/music-launch-tools-sprite.png" alt="Logic Pro" loading="lazy"></span>
+                <span class="music-launch-tool-sprite music-launch-tool-sprite--logic"><img src="/images/music-launch-tools-sprite.png" alt="Logic Pro" loading="lazy"></span>
             </div>
             <div class="music-launch-sponsors-section-main__cell music-launch-sponsors-section-main__cell--bottom music-launch-sponsors-section-main__cell--waves">
-                <span class="music-launch-tool-logo music-launch-tool-logo--waves"><img src="images/music-launch-tool-waves-mask.png" alt="Waves" loading="lazy"></span>
+                <span class="music-launch-tool-logo music-launch-tool-logo--waves"><img src="/images/music-launch-tool-waves-mask.png" alt="Waves" loading="lazy"></span>
             </div>
             <div class="music-launch-sponsors-section-main__cell music-launch-sponsors-section-main__cell--bottom music-launch-sponsors-section-main__cell--cubase">
-                <span class="music-launch-tool-crop music-launch-tool-crop--cubase"><img src="images/music-launch-tool-cubase.png" alt="Steinberg Cubase" loading="lazy"></span>
+                <span class="music-launch-tool-crop music-launch-tool-crop--cubase"><img src="/images/music-launch-tool-cubase.png" alt="Steinberg Cubase" loading="lazy"></span>
             </div>
             <div class="music-launch-sponsors-section-main__cell music-launch-sponsors-section-main__cell--bottom music-launch-sponsors-section-main__cell--ni">
-                <img src="images/music-launch-tool-native-instruments.png" class="music-launch-tool-image" width="138" height="98" alt="Native Instruments" loading="lazy">
+                <img src="/images/music-launch-tool-native-instruments.png" class="music-launch-tool-image" width="138" height="98" alt="Native Instruments" loading="lazy">
             </div>
         </div>
     </div>
@@ -710,8 +714,8 @@ require BASE_PATH . '/includes/header.php';
 <!-- ================= CTA ================= -->
 <section class="music-launch-cta-section-main" aria-labelledby="music-launch-cta-title">
     <div class="music-launch-cta-section-main__backdrop" aria-hidden="true">
-        <img src="images/music-launch-cta-bg.webp" class="music-launch-cta-section-main__photo" width="1440" height="414" loading="lazy" alt="">
-        <img src="images/music-launch-cta-sound-circle.svg" class="music-launch-cta-section-main__decoration" width="929" height="929" loading="lazy" alt="">
+        <img src="/images/music-launch-cta-bg.webp" class="music-launch-cta-section-main__photo" width="1440" height="414" loading="lazy" alt="">
+        <img src="/images/music-launch-cta-sound-circle.svg" class="music-launch-cta-section-main__decoration" width="929" height="929" loading="lazy" alt="">
     </div>
     <div class="container-fluid music-launch-container">
         <div class="music-launch-cta-section-main__content" data-aos="fade-up">
