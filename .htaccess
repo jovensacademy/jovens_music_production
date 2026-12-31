@@ -1,10 +1,28 @@
-# Block public access to sensitive files and directories
-<FilesMatch "^\.env">
+# Jovens Academy — Apache configuration
+Options -Indexes
+DirectoryIndex index.php index.html
+
+# Block dotfiles (.env, .git, .htaccess, ...)
+<FilesMatch "^\.">
     Require all denied
 </FilesMatch>
 
-<FilesMatch "\.(sql|log|md)$">
+# Block database dumps, logs, docs, secrets
+<FilesMatch "\.(sql|log|md|lock|ini|bak|sh|yml|yaml|pem|json)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^composer\.(json|lock)$">
     Require all denied
 </FilesMatch>
 
-RedirectMatch 403 ^/(config|includes|services|database|logs)/.*$
+# Block direct web access to application internals
+RedirectMatch 403 ^/(config|includes|services|database|logs|tools)(/|$)
+RedirectMatch 403 ^/vendor/(phpdotenv|vlucas|graham-campbell|symfony|ralouphie|phpmailer|phpoption)(/|$)
+
+# Security headers (PHP pages also send these; this covers static HTML files)
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(self), camera=(), microphone=()"
+</IfModule>

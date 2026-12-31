@@ -1,0 +1,41 @@
+@font-face{font-family:'Funnel Display';font-weight:700;font-display:swap;src:url(/vendor/fonts/FunnelDisplay-700.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:400;font-display:swap;src:url(/vendor/fonts/DMSans-400.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:600;font-display:swap;src:url(/vendor/fonts/DMSans-600.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:800;font-display:swap;src:url(/vendor/fonts/DMSans-800.woff2) format('woff2')}
+body.ja-ca-page{background:#000;font-family:'DM Sans',sans-serif}
+.ja-ca-main{max-width:1072px;margin:0 auto;padding:41px 16px 88px;font-family:'DM Sans',sans-serif}
+.ja-ca-card{background:#181411;border:1px solid #493925;border-radius:26px;overflow:hidden;box-shadow:0 22px 65px #00000054}
+.ja-ca-hero{min-height:299px;padding:74px 55px 40px;border-bottom:1px solid #594028;background:linear-gradient(90deg,#000 36%,#0000 52%),url('/images/course-application-hero.jpg') right top/auto 100% no-repeat,#000}
+.ja-ca-hero h1{font:700 66px/51px 'Funnel Display',sans-serif;letter-spacing:-3px;color:#fff;margin:0}
+.ja-ca-hero h1 span{display:block}
+.ja-ca-grad{background:linear-gradient(115deg,#e39a5c 6%,#ffd39a 35%,#fff0dc 54%,#e8a160 94%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ja-ca-hero p{color:#e1d2c1;font-size:14px;margin:26px 0 0}
+.ja-ca-form{padding:35px 36px 34px}
+.ja-ca-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ja-ca-field{min-width:0}
+.ja-ca-field--full{grid-column:1 / -1}
+.ja-ca-field label{display:block;font-size:14px;line-height:20px;margin-bottom:8px;color:#f7eee3;font-weight:600}
+.ja-ca-req{color:#f0bc83}
+.ja-ca-field input,.ja-ca-field select,.ja-ca-field textarea{width:100%;background-color:#1b1814;border:1px solid #4b4033;border-radius:8px;font:400 14px 'DM Sans',sans-serif;color:#fff;color-scheme:dark;outline:none}
+.ja-ca-field input,.ja-ca-field select{height:44px;padding:0 14px}
+.ja-ca-field textarea{min-height:96px;padding:11px 14px;line-height:1.5;resize:vertical}
+.ja-ca-field input::placeholder,.ja-ca-field textarea::placeholder{color:#b1a79a}
+.ja-ca-field select:invalid{color:#b1a79a}
+.ja-ca-field select{appearance:none;-webkit-appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23f7eee3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.ja-ca-field option{color:#fff;background:#1b1814}
+.ja-ca-field input:focus,.ja-ca-field select:focus,.ja-ca-field textarea:focus{border-color:#ffd39a;box-shadow:0 0 0 3px #ffd39a26}
+.ja-ca-field [aria-invalid="true"]{border-color:#e5645a}
+.ja-ca-field .ja-error{color:#ff8a80;font-size:12.5px;margin:6px 0 0}
+.ja-ca-card .ja-form-alert{margin-bottom:16px}
+.ja-ca-foot{border-top:1px solid #513d26;margin-top:50px;padding-top:20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;color:#c1b2a2;font-size:14px}
+.ja-ca-submit{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(#f5d499,#dda45b);border:1px solid #e9ae64;border-radius:99px;font:800 14px 'DM Sans',sans-serif;color:#3a1a00;min-height:50px;padding:0 24px;cursor:pointer}
+.ja-ca-submit:disabled{opacity:.7;cursor:wait}
+.ja-ca-submit:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.ja-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media(max-width:700px){
+.ja-ca-hero{background:linear-gradient(#0008,#0008),url('/images/course-application-hero.jpg') 70% top/auto 100% no-repeat,#000;padding:40px 22px;min-height:240px}
+.ja-ca-hero h1{font-size:46px;line-height:40px}
+.ja-ca-grid{grid-template-columns:1fr}
+.ja-ca-form{padding:24px 18px}
+.ja-ca-submit{width:100%;justify-content:center}
+}

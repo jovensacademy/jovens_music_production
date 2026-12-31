@@ -1,8 +1,18 @@
 <?php
+/**
+ * Admin logout (POST + CSRF only).
+ */
 declare(strict_types=1);
-require_once dirname(__DIR__) . '/config/bootstrap.php';
-require_once BASE_PATH . '/includes/auth.php';
 
-logoutAdmin();
-header('Location: /admin/login.php');
-exit;
+require_once dirname(__DIR__) . '/config/bootstrap.php';
+
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || !csrf_verify()) {
+    redirect('/admin/dashboard.php');
+}
+
+$admin = admin_user();
+if ($admin) {
+    admin_log_activity((int) $admin['id'], 'logout', 'admin', (int) $admin['id']);
+}
+admin_logout();
+redirect('/admin/login.php');

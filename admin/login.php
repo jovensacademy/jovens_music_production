@@ -1,70 +1,81 @@
 <?php
+/**
+ * Admin login — uses the exact homepage header/footer shell with the admin dark/gold card.
+ */
 declare(strict_types=1);
-require_once dirname(__DIR__) . '/config/bootstrap.php';
-require_once BASE_PATH . '/includes/auth.php';
 
-if (isAdminLoggedIn()) {
-    header('Location: /admin/dashboard.php');
-    exit;
+require_once dirname(__DIR__) . '/config/bootstrap.php';
+
+if (admin_user()) {
+    redirect('/admin/dashboard.php');
 }
 
 $error = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) {
-        $error = 'Security token expired. Please refresh and try again.';
+$identifier = '';
+
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    $identifier = input_str($_POST, 'identifier', 190);
+    $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+
+    if (!csrf_verify()) {
+        $error = 'Your session has expired. Please try again.';
+    } elseif ($identifier === '' || $password === '') {
+        $error = 'Enter your username or email and password.';
     } else {
-        $username = sanitizeText($_POST['username'] ?? '', 100);
-        $password = (string) ($_POST['password'] ?? '');
-        $res = attemptAdminLogin($username, $password);
-        if ($res['success']) {
-            header('Location: /admin/dashboard.php');
-            exit;
+        $result = admin_attempt_login($identifier, $password);
+        if ($result['ok']) {
+            redirect('/admin/dashboard.php');
         }
-        $error = $res['message'];
+        $error = $result['message'];
+        if ($result['code'] === 'locked') {
+            http_response_code(429);
+            header('Retry-After: ' . max(1, (int) $result['retry_after']));
+        } elseif ($result['code'] === 'db_unavailable') {
+            http_response_code(503);
+        } else {
+            http_response_code(422);
+        }
     }
 }
+
+$pageTitle = 'Admin Login | Jovens Academy';
+$pageDescription = 'Jovens Academy administration sign in.';
+$bodyClass = 'music-launch-page';
+$pageStyles = ['/assets/css/admin.css'];
+$headerCtaHref = '/music/masterclass-register.php';
+$headerCtaLabel = 'Book a Trial';
+
+require BASE_PATH . '/includes/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login | Jovens Academy</title>
-    <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="/assets/css/forms.css">
-</head>
-<body class="ja-form-page d-flex align-items-center justify-content-center py-5">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-5 col-lg-4">
-                <div class="ja-card p-4 p-md-5">
-                    <div class="text-center mb-4">
-                        <p class="ja-eyebrow mb-1">Jovens Academy</p>
-                        <h1 class="h3 text-white fw-bold">Admin Portal</h1>
-                    </div>
 
-                    <?php if ($error !== ''): ?>
-                        <div class="alert alert-danger py-2 small"><?= e($error) ?></div>
-                    <?php endif; ?>
+<main id="music-launch-main" class="adm-login-main">
+    <div class="adm-login-card">
+        <div class="adm-login-card__icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></div>
+        <h1 class="adm-login-card__title">Admin Login</h1>
+        <p class="adm-login-card__sub">Sign in to manage masterclass registrations and course applications.</p>
 
-                    <form method="POST" action="/admin/login.php" novalidate>
-                        <?= csrfField() ?>
-                        <div class="mb-3">
-                            <label for="username" class="form-label ja-label">Username</label>
-                            <input type="text" class="form-control ja-input" id="username" name="username" required autofocus>
-                        </div>
-                        <div class="mb-4">
-                            <label for="password" class="form-label ja-label">Password</label>
-                            <input type="password" class="form-control ja-input" id="password" name="password" required>
-                        </div>
-                        <button type="submit" class="btn ja-btn-gold w-100">
-                            <i class="fa-solid fa-right-to-bracket me-2"></i> Sign In
-                        </button>
-                    </form>
-                </div>
-            </div>
+        <?php if ($error !== ''): ?>
+        <div class="adm-alert adm-alert--error" role="alert" style="margin-bottom:18px">
+            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+            <span><?= e($error) ?></span>
         </div>
+        <?php endif; ?>
+
+        <form method="post" action="/admin/login.php" novalidate>
+            <?= csrf_field() ?>
+            <div class="adm-field">
+                <label for="identifier">Username or email</label>
+                <input class="adm-input" type="text" id="identifier" name="identifier" value="<?= e($identifier) ?>" autocomplete="username" maxlength="190" required autofocus>
+            </div>
+            <div class="adm-field">
+                <label for="password">Password</label>
+                <input class="adm-input" type="password" id="password" name="password" autocomplete="current-password" maxlength="200" required>
+            </div>
+            <button type="submit" class="adm-btn adm-btn--gold">Sign in <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </form>
+
+        <p class="adm-login-card__foot"><a href="/">← Back to website</a></p>
     </div>
-</body>
-</html>
+</main>
+
+<?php require BASE_PATH . '/includes/footer.php'; ?>

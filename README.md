@@ -1,6 +1,8 @@
-# Music Launch Event – landing page
+# Jovens Academy — Music Production & Mixing website
 
-Built from the updated Figma design: file `hZHuLiFpS4PHHZviwZqBni`, node `2010:53` (1440 px desktop frame). The first version used file `AHsb4GuVEIlNcAu8nenJ7L`, node `173:25474`.
+The public site is a **Core PHP 8.2+ application** (MySQL/PDO, admin panel, Google Sheets sync, geolocation/timezone autofill). `index.php` renders the complete homepage at the site root using the exact original Figma-built markup, wrapped in shared `includes/header.php` / `includes/footer.php` partials that the two forms, the thank-you pages and the admin login also use. See **[SETUP_AND_DEPLOYMENT.md](SETUP_AND_DEPLOYMENT.md)** for local setup, URLs, admin credentials, API reference, Google Sheets configuration and deployment.
+
+The landing-page design was built from the updated Figma design: file `hZHuLiFpS4PHHZviwZqBni`, node `2010:53` (1440 px desktop frame). The first version used file `AHsb4GuVEIlNcAu8nenJ7L`, node `173:25474`.
 
 Section order: header, hero, intro, video, courses, overview, What You'll Learn & Master, instructors, Before/After audio, projects, webinars, tools, FAQ, CTA, footer.
 
@@ -8,8 +10,10 @@ Section order: header, hero, intro, video, courses, overview, What You'll Learn 
 
 | File | Purpose |
 |---|---|
-| `index.html` | Entry point: opens `music-launch-event.html` |
-| `music-launch-event.html` | The page: 15 parts in Figma order (header + 13 sections + footer) |
+| `index.php` | Homepage entry point at `/` — renders the full landing page with the shared header/footer |
+| `music-launch-event.html` | Original static homepage markup (the source used to build `index.php`; kept for reference) |
+| `music/masterclass-register.php`, `music/course-application.php` | Masterclass registration and course application forms |
+| `api/`, `admin/`, `includes/`, `services/`, `database/` | PHP endpoints, admin panel, shared partials, Google Sheets/location services, schema + seeder |
 | `css/music-launch-event.css` | Page styles. Every class uses the `music-launch-` prefix and is scoped to `.music-launch-page` |
 | `js/music-launch-event.js` | AOS, the Learn topic tabs, both Swipers, the Before/After player and waveform, the project mini players, the audio dev panel, the video player, missing-image handling |
 | `images/` | Logo, photos and decorative graphics (see below) |
@@ -37,7 +41,7 @@ No longer used by the page (kept in `images/`): the project-card watermark SVGs,
 - **Decorative SVGs:** the wave badge, the project-card watermark layers, the tools background and the CTA soundwave circle.
 - **Logo:** `jovens-academy-logo.svg` is the Jovens Academy logo from the Figma header, combined into one transparent vector image from its four original Figma layers.
 
-To use a different logo file (for example `Brand.webp`), put it in `images/` and change the header `<img src>` in `music-launch-event.html`.
+To use a different logo file (for example `Brand.webp`), put it in `images/` and change the header `<img src>` in `includes/header.php`.
 
 To re-download the Figma assets, run `python3 tools/fetch-figma-assets.py`. The Figma links expire around 23 Dec 2026. Run `python3 tools/fetch-figma-assets.py --check` to verify every image the page needs is present.
 
@@ -84,23 +88,25 @@ The Figma thumbnail is the poster, and nothing autoplays. When a visitor presses
 
 ## 4. View locally
 
-Use a server that supports HTTP range requests, which audio seeking needs:
+The site is served by PHP. Start MySQL and the development server from the project root:
 
-```bash
-npx http-server -p 8080 -c-1
-# open http://localhost:8080/  (index.html opens the landing page)
+```powershell
+php -S 127.0.0.1:8000 router.php
+# open http://127.0.0.1:8000/
 ```
 
-You can also open the HTML file directly. Everything works except that browsers block reading the audio data on `file://`, so the waveform keeps the Figma bar shape there. Playback, seeking and switching still work.
+`router.php` blocks `.env`, application internals and docs for the built-in server, which otherwise ignores `.htaccess`. Apache can serve the project directly (see `.htaccess`). Full setup, database seeding and admin credentials are in [SETUP_AND_DEPLOYMENT.md](SETUP_AND_DEPLOYMENT.md).
+
+The original static `music-launch-event.html` can still be opened directly, but the forms and APIs require PHP/MySQL.
 
 ## Things to fill in (not in Figma)
 
-- **Links:** "Register Free" goes to the webinars section, and Privacy Policy / Terms & Conditions are `#`, as in Figma. The footer navigation and social links were removed in the updated design.
+- **Links:** "Register Free" / "Book a Trial" go to `/music/masterclass-register.php`; "Apply Course" / course CTAs go to `/music/course-application.php`; "Explore Courses" goes to `#music-launch-courses`. Privacy Policy / Terms & Conditions remain `#`, as in Figma. The footer navigation and social links were removed in the updated design.
 - **Instructors:** Figma shows three cards. Card 1 is Dhyan with his photo. **Cards 2 and 3 are Figma placeholders**: an empty photo area and the name "Dhyan" / "Music Production". They carry `data-instructor-placeholder="true"`. Replace them with real instructors, or delete them. Desktop shows 3 cards, tablet 2 and phone 1. The arrows and progress line appear whenever there are more cards than fit, and hide otherwise (the Figma desktop view has none).
 - **What You'll Learn & Master:** the five topics are tabs. Clicking a topic, or using the arrow keys, highlights it and shows its description under the screenshot. Figma has one screenshot, so it stays the same for every topic.
 - **Course cards:** the toggle now reads "Requirements", as in Figma. Figma doesn't show what's inside, so the existing curriculum and requirements text is kept.
 - **Webinars:** each is a Swiper slide. Copy a `<div class="swiper-slide">` block to add one. The pagination dots update automatically.
-- **Demo webinars:** slides 2 and 3 ("Mixing & Mastering Essentials" and "Beat Making & Sound Design") are **demo data** added to test the carousel. In the HTML they sit between `DEMO DATA` comments, carry `data-webinar-demo="true"` and show a "Demo data" label. Their Register buttons aren't connected to anything. Replace or delete them before going live.
+- **Demo webinars:** slides 2 and 3 ("Mixing & Mastering Essentials" and "Beat Making & Sound Design") are **demo data** added to test the carousel. In the markup they sit between `DEMO DATA` comments, carry `data-webinar-demo="true"` and show a "Demo data" label. Their Register buttons point to the masterclass form like the first slide; replace or delete the demo slides before going live.
 - **Webinar carousel:** loops, autoplays every 5 seconds, pauses while the pointer is over it, and supports swipe, keyboard and the three clickable dots. Autoplay is switched off for visitors who ask for reduced motion.
 - **Navigation:** Figma's main navigation (Courses, Instructors, Webinars, FAQ) is a hidden layer, so there is no menu or mobile menu.
 

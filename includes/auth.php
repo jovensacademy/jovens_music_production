@@ -1,120 +1,208 @@
 <?php
 /**
- * Admin authentication & session management.
- * Supports .env ADMIN_USERNAME / ADMIN_PASSWORD_HASH and admins table.
+ * Admin authentication: password_verify login, brute-force lockout, session, activity log.
  */
 declare(strict_types=1);
 
-function isAdminLoggedIn(): bool
-{
-    return !empty($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true;
-}
+/** Dummy hash used to equalise timing when the account does not exist. */
+const AUTH_DUMMY_HASH = '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
 
-function requireAdminAuth(): void
+/** Current logged-in admin row (or null). */
+function admin_user(): ?array
 {
-    if (!isAdminLoggedIn()) {
-        header('Location: /admin/login.php');
-        exit;
+    static $cached = false;
+    static $user = null;
+    if ($cached) {
+        return $user;
     }
+    $cached = true;
+    $id = $_SESSION['admin_id'] ?? null;
+    if (!is_int($id) && !(is_string($id) && ctype_digit($id))) {
+        return null;
+    }
+    try {
+        $stmt = db()->prepare('SELECT id, username, email, is_active, last_login_at, created_at FROM admins WHERE id = ? AND is_active = 1');
+        $stmt->execute([(int) $id]);
+        $row = $stmt->fetch();
+    } catch (Throwable $e) {
+        log_app_error('admin_user lookup failed', ['error' => $e->getMessage()]);
+        return null;
+    }
+    $user = $row ?: null;
+    return $user;
 }
 
-function getCurrentAdmin(): array
+/** Require a logged-in admin; otherwise redirect to the login page. */
+function require_admin(): array
 {
+    $admin = admin_user();
+    if (!$admin) {
+        unset($_SESSION['admin_id']);
+        redirect('/admin/login.php');
+    }
+    return $admin;
+}
+
+/** Whether the admin session came from the same browser fingerprint (basic session binding). */
+function admin_session_valid(): bool
+{
+    $admin = admin_user();
+    if (!$admin) {
+        return false;
+    }
+    $ua = hash('sha256', user_agent());
+    if (!isset($_SESSION['admin_ua'])) {
+        $_SESSION['admin_ua'] = $ua;
+    }
+    return hash_equals($_SESSION['admin_ua'], $ua);
+}
+
+/** Number of failed attempts for this IP + identifier inside the lockout window. */
+function admin_login_failures(string $ip, string $identifier): array
+{
+    $windowMinutes = max(1, env_int('LOGIN_LOCKOUT_MINUTES', 15));
+    $maxAttempts = max(1, env_int('LOGIN_MAX_ATTEMPTS', 5));
+    $cutoff = gmdate('Y-m-d H:i:s', time() - $windowMinutes * 60);
+
+    $stmt = db()->prepare(
+        'SELECT COUNT(*) AS c, MIN(attempted_at) AS first_at FROM login_attempts
+         WHERE ip_address = ? AND username = ? AND success = 0 AND attempted_at >= ?'
+    );
+    $stmt->execute([$ip, strtolower($identifier), $cutoff]);
+    $row = $stmt->fetch() ?: ['c' => 0, 'first_at' => null];
+    $count = (int) $row['c'];
+
+    // Separate IP-wide cap (stops username spraying across many accounts).
+    $ipMax = $maxAttempts * 4;
+    $stmtIp = db()->prepare(
+        'SELECT COUNT(*) AS c, MIN(attempted_at) AS first_at FROM login_attempts
+         WHERE ip_address = ? AND success = 0 AND attempted_at >= ?'
+    );
+    $stmtIp->execute([$ip, $cutoff]);
+    $ipRow = $stmtIp->fetch() ?: ['c' => 0, 'first_at' => null];
+    $ipCount = (int) $ipRow['c'];
+
+    $locked = $count >= $maxAttempts || $ipCount >= $ipMax;
+    $firstAt = $count >= $maxAttempts ? $row['first_at'] : $ipRow['first_at'];
+    $retryAfter = 0;
+    if ($locked && $firstAt) {
+        $retryAfter = max(60, (strtotime($firstAt . ' UTC') + $windowMinutes * 60) - time());
+    }
     return [
-        'id'       => $_SESSION['admin_id'] ?? null,
-        'username' => $_SESSION['admin_username'] ?? 'Admin',
-        'role'     => $_SESSION['admin_role'] ?? 'admin',
+        'locked'      => $locked,
+        'count'       => $count,
+        'remaining'   => max(0, $maxAttempts - $count),
+        'retry_after' => $retryAfter,
     ];
 }
 
-function attemptAdminLogin(string $username, string $password): array
+/** Record one login attempt. */
+function admin_log_login_attempt(string $ip, string $identifier, bool $success): void
 {
-    $now = time();
-    $attempts = $_SESSION['admin_login_attempts'] ?? [];
-    $attempts = array_values(array_filter($attempts, static fn(int $ts): bool => ($now - $ts) < 900));
-
-    if (count($attempts) >= 5) {
-        return ['success' => false, 'message' => 'Too many failed login attempts. Please try again in 15 minutes.'];
-    }
-
-    $envUser = env('ADMIN_USERNAME', '');
-    $envHash = env('ADMIN_PASSWORD_HASH', '');
-
-    $authenticated = false;
-    $adminId = null;
-    $role = 'super_admin';
-
-    // 1. Check .env credentials
-    if ($envUser !== '' && $envHash !== '' && hash_equals($envUser, $username) && password_verify($password, $envHash)) {
-        $authenticated = true;
-    } else {
-        // 2. Fallback to admins table
-        try {
-            $pdo = getDbConnection();
-            $stmt = $pdo->prepare('SELECT id, username, password_hash, role, is_active FROM admins WHERE username = ? LIMIT 1');
-            $stmt->execute([$username]);
-            $row = $stmt->fetch();
-            if ($row && (int) $row['is_active'] === 1 && password_verify($password, $row['password_hash'])) {
-                $authenticated = true;
-                $adminId = (int) $row['id'];
-                $role = $row['role'];
-                $pdo->prepare('UPDATE admins SET last_login_at = NOW(), failed_attempts = 0 WHERE id = ?')->execute([$adminId]);
-            }
-        } catch (Throwable $e) {
-            logAppError('Admin login DB error', ['error' => $e->getMessage()]);
-        }
-    }
-
-    if (!$authenticated) {
-        $attempts[] = $now;
-        $_SESSION['admin_login_attempts'] = $attempts;
-        return ['success' => false, 'message' => 'Invalid username or password.'];
-    }
-
-    unset($_SESSION['admin_login_attempts']);
-    session_regenerate_id(true);
-
-    $_SESSION['admin_logged_in'] = true;
-    $_SESSION['admin_id'] = $adminId;
-    $_SESSION['admin_username'] = $username;
-    $_SESSION['admin_role'] = $role;
-
-    logAdminActivity($adminId, 'login', 'admin', $adminId, 'Admin logged in');
-
-    return ['success' => true, 'message' => 'Login successful.'];
+    db()->prepare('INSERT INTO login_attempts (ip_address, username, success, attempted_at) VALUES (?, ?, ?, ?)')
+        ->execute([$ip, strtolower(mb_substr($identifier, 0, 190)), $success ? 1 : 0, now_utc()]);
 }
 
-function logoutAdmin(): void
+/**
+ * Attempt admin login.
+ *
+ * @return array{ok:bool,code:string,message:string,retry_after:int}
+ */
+function admin_attempt_login(string $identifier, string $password): array
 {
-    $adminId = $_SESSION['admin_id'] ?? null;
-    logAdminActivity($adminId, 'logout', 'admin', $adminId, 'Admin logged out');
+    $ip = client_ip();
+    $identifier = trim($identifier);
 
+    try {
+        $state = admin_login_failures($ip, $identifier);
+        if ($state['locked']) {
+            $mins = (int) ceil($state['retry_after'] / 60);
+            admin_log_login_attempt($ip, $identifier, false);
+            return [
+                'ok' => false,
+                'code' => 'locked',
+                'message' => "Too many failed attempts. Please try again in {$mins} minute" . ($mins === 1 ? '' : 's') . '.',
+                'retry_after' => $state['retry_after'],
+            ];
+        }
+
+        $stmt = db()->prepare('SELECT * FROM admins WHERE username = ? OR email = ? LIMIT 1');
+        $stmt->execute([$identifier, $identifier]);
+        $admin = $stmt->fetch();
+
+        $hash = $admin['password_hash'] ?? AUTH_DUMMY_HASH;
+        $verified = password_verify($password, $hash);
+
+        if (!$admin || !$verified || (int) $admin['is_active'] !== 1) {
+            admin_log_login_attempt($ip, $identifier, false);
+            $remaining = admin_login_failures($ip, $identifier);
+            $msg = 'Invalid username/email or password.';
+            if ($remaining['remaining'] > 0 && $remaining['remaining'] <= 2) {
+                $msg .= ' ' . $remaining['remaining'] . ' attempt' . ($remaining['remaining'] === 1 ? '' : 's') . ' left before lockout.';
+            }
+            return ['ok' => false, 'code' => 'invalid', 'message' => $msg, 'retry_after' => 0];
+        }
+
+        // Success: rehash if the default cost changed, regenerate session, rotate CSRF token.
+        if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
+            db()->prepare('UPDATE admins SET password_hash = ? WHERE id = ?')
+                ->execute([password_hash($password, PASSWORD_DEFAULT), (int) $admin['id']]);
+        }
+        session_regenerate_id(true);
+        $_SESSION['admin_id'] = (int) $admin['id'];
+        $_SESSION['admin_ua'] = hash('sha256', user_agent());
+        csrf_rotate();
+
+        $pdo = db();
+        $pdo->prepare('UPDATE admins SET last_login_at = ? WHERE id = ?')->execute([now_utc(), (int) $admin['id']]);
+        $pdo->prepare('DELETE FROM login_attempts WHERE ip_address = ? AND username = ? AND success = 0')
+            ->execute([$ip, strtolower($identifier)]);
+        admin_log_login_attempt($ip, $identifier, true);
+        admin_log_activity((int) $admin['id'], 'login', 'admin', (int) $admin['id']);
+
+        return ['ok' => true, 'code' => 'ok', 'message' => 'Logged in.', 'retry_after' => 0];
+    } catch (Throwable $e) {
+        log_app_error('admin_attempt_login database failure', ['error' => $e->getMessage()]);
+        $isLocal = strtolower((string) env('APP_ENV', 'production')) === 'local';
+        return [
+            'ok' => false,
+            'code' => 'db_unavailable',
+            'message' => $isLocal
+                ? 'Database connection failed. Please ensure MySQL/MariaDB is running on ' . (string) env('DB_HOST', '127.0.0.1') . ':' . (string) env('DB_PORT', '3306') . '.'
+                : 'Sign-in is temporarily unavailable. Please try again in a moment.',
+            'retry_after' => 0,
+        ];
+    }
+}
+
+/** Destroy the admin session completely. */
+function admin_logout(): void
+{
     $_SESSION = [];
     if (ini_get('session.use_cookies')) {
-        $params = session_get_cookie_params();
-        setcookie(
-            session_name(),
-            '',
-            time() - 42000,
-            $params['path'],
-            $params['domain'],
-            $params['secure'],
-            $params['httponly']
-        );
+        $p = session_get_cookie_params();
+        setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], (bool) $p['secure'], (bool) $p['httponly']);
     }
     session_destroy();
 }
 
-function logAdminActivity(?int $adminId, string $action, ?string $entityType = null, ?int $entityId = null, ?string $details = null): void
+/** Write an admin activity log entry. */
+function admin_log_activity(?int $adminId, string $action, ?string $entity = null, ?int $entityId = null, array $meta = []): void
 {
     try {
-        $pdo = getDbConnection();
-        $stmt = $pdo->prepare(
-            'INSERT INTO admin_activity_logs (admin_id, action, entity_type, entity_id, details, ip_address)
-             VALUES (?, ?, ?, ?, ?, ?)'
-        );
-        $stmt->execute([$adminId, $action, $entityType, $entityId, $details, getClientIp()]);
+        db()->prepare(
+            'INSERT INTO admin_activity_logs (admin_id, action, entity, entity_id, meta_json, ip_address, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?)'
+        )->execute([
+            $adminId,
+            mb_substr($action, 0, 80),
+            $entity !== null ? mb_substr($entity, 0, 60) : null,
+            $entityId,
+            $meta ? json_encode($meta, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : null,
+            client_ip(),
+            now_utc(),
+        ]);
     } catch (Throwable $e) {
-        // Non-blocking
+        log_app_error('activity log failed', ['error' => $e->getMessage()]);
     }
 }

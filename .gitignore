@@ -1,6 +1,9 @@
 .env
 logs/*.log
+logs/*.log.*
 vendor/
 node_modules/
 .DS_Store
 Thumbs.db
+*.pem
+*service-account*.json

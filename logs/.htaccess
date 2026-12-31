@@ -1,0 +1,2 @@
+# Application logs are not web-accessible.
+Require all denied

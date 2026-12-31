@@ -1,56 +1,88 @@
 <?php
 /**
- * Lightweight, zero-dependency .env loader.
- * Loads key=value pairs into $_ENV and getenv() without overwriting existing server env vars.
+ * Environment loader (.env → environment variables via vlucas/phpdotenv).
+ * .env lives in the project root and is never web-accessible.
  */
 declare(strict_types=1);
 
-function loadEnv(string $path): void
-{
-    if (!is_file($path) || !is_readable($path)) {
-        return;
-    }
+if (!defined('BASE_PATH')) {
+    define('BASE_PATH', dirname(__DIR__));
+}
 
-    $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    if ($lines === false) {
-        return;
-    }
-
-    foreach ($lines as $line) {
-        $trimmed = trim($line);
-        if ($trimmed === '' || str_starts_with($trimmed, '#')) {
-            continue;
+if (!function_exists('env')) {
+    /**
+     * Read an environment variable with type coercion (true/false/null/empty).
+     */
+    function env(string $key, mixed $default = null): mixed
+    {
+        $value = $_ENV[$key] ?? $_SERVER[$key] ?? getenv($key);
+        if ($value === false || $value === null) {
+            return $default;
         }
-
-        $eqPos = strpos($trimmed, '=');
-        if ($eqPos === false) {
-            continue;
+        if (!is_string($value)) {
+            return $value;
         }
-
-        $key = trim(substr($trimmed, 0, $eqPos));
-        $val = trim(substr($trimmed, $eqPos + 1));
-
-        // Strip matching surrounding quotes
-        if (strlen($val) >= 2) {
-            $first = $val[0];
-            $last = $val[strlen($val) - 1];
-            if (($first === '"' && $last === '"') || ($first === "'" && $last === "'")) {
-                $val = substr($val, 1, -1);
-            }
-        }
-
-        if ($key !== '' && getenv($key) === false && !array_key_exists($key, $_ENV)) {
-            $_ENV[$key] = $val;
-            putenv("{$key}={$val}");
-        }
+        return match (strtolower(trim($value))) {
+            'true', '(true)' => true,
+            'false', '(false)' => false,
+            'null', '(null)' => null,
+            'empty', '(empty)' => '',
+            default => $value,
+        };
     }
 }
 
-function env(string $key, ?string $default = null): ?string
-{
-    if (array_key_exists($key, $_ENV)) {
-        return (string) $_ENV[$key];
+if (!function_exists('env_int')) {
+    function env_int(string $key, int $default): int
+    {
+        $v = env($key);
+        return is_numeric($v) ? (int) $v : $default;
     }
-    $val = getenv($key);
-    return $val !== false ? (string) $val : $default;
+}
+
+if (!function_exists('env_bool')) {
+    function env_bool(string $key, bool $default = false): bool
+    {
+        $v = env($key);
+        if (is_bool($v)) {
+            return $v;
+        }
+        if ($v === null || $v === '') {
+            return $default;
+        }
+        return filter_var($v, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? $default;
+    }
+}
+
+// Load .env once (if present). Real environment variables win (immutable).
+if (!defined('ENV_LOADED')) {
+    define('ENV_LOADED', true);
+    $envFile = BASE_PATH . '/.env';
+    $autoload = BASE_PATH . '/vendor/autoload.php';
+    if (is_file($autoload)) {
+        require_once $autoload;
+    }
+    if (is_file($envFile)) {
+        if (class_exists(\Dotenv\Dotenv::class)) {
+            \Dotenv\Dotenv::createImmutable(BASE_PATH)->safeLoad();
+        } else {
+            // Minimal fallback parser when Composer dependencies are unavailable.
+            foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+                $line = trim($line);
+                if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) {
+                    continue;
+                }
+                [$k, $v] = explode('=', $line, 2);
+                $k = trim($k);
+                $v = trim($v);
+                if (strlen($v) >= 2 && (($v[0] === '"' && str_ends_with($v, '"')) || ($v[0] === "'" && str_ends_with($v, "'")))) {
+                    $v = substr($v, 1, -1);
+                }
+                if (!array_key_exists($k, $_ENV)) {
+                    $_ENV[$k] = $v;
+                    putenv("{$k}={$v}");
+                }
+            }
+        }
+    }
 }
