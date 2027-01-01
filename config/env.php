@@ -63,11 +63,22 @@ if (!defined('ENV_LOADED')) {
         require_once $autoload;
     }
     if (is_file($envFile)) {
+        $loadedViaDotenv = false;
         if (class_exists(\Dotenv\Dotenv::class)) {
-            \Dotenv\Dotenv::createImmutable(BASE_PATH)->safeLoad();
-        } else {
-            // Minimal fallback parser when Composer dependencies are unavailable.
-            foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+            try {
+                \Dotenv\Dotenv::createImmutable(BASE_PATH)->safeLoad();
+                $loadedViaDotenv = true;
+            } catch (\Throwable $e) {
+                error_log('[env] Dotenv parse error, falling back to line parser: ' . $e->getMessage());
+            }
+        }
+        if (!$loadedViaDotenv) {
+            // Minimal fallback parser when Composer dependencies are unavailable or .env has unquoted spaces.
+            $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+            foreach ($lines as $idx => $line) {
+                if ($idx === 0) {
+                    $line = preg_replace('/^\xEF\xBB\xBF/', '', $line) ?? $line;
+                }
                 $line = trim($line);
                 if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) {
                     continue;
@@ -78,7 +89,7 @@ if (!defined('ENV_LOADED')) {
                 if (strlen($v) >= 2 && (($v[0] === '"' && str_ends_with($v, '"')) || ($v[0] === "'" && str_ends_with($v, "'")))) {
                     $v = substr($v, 1, -1);
                 }
-                if (!array_key_exists($k, $_ENV)) {
+                if ($k !== '' && !array_key_exists($k, $_ENV)) {
                     $_ENV[$k] = $v;
                     putenv("{$k}={$v}");
                 }
